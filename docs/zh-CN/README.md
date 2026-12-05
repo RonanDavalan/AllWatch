@@ -44,7 +44,7 @@ sudo apt install ./allwatch_0.2.0-1_all.deb
 ```bash
 allwatch --version
 allwatch --help
-allwatch --diagnose /etc/allwatch/allwatch.conf
+sudo allwatch --diagnose /etc/allwatch/allwatch.conf
 ```
 
 `--diagnose` 读取配置、状态目录和日志路径。它不启动也不探测目标进程，

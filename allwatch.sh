@@ -180,7 +180,6 @@ nettoyer() {
   set +e
   trap '' INT TERM
   local id pid
-  for pid in "${ENVOIS[@]}"; do wait "$pid"; done
   # Neutraliser à l'arrêt du superviseur n'est pas un incident.
   NOTIFY=""
   for id in "${IDS[@]}"; do
@@ -188,6 +187,8 @@ nettoyer() {
     if [ -f "$RT/$id.pid" ]; then pid=$(<"$RT/$id.pid"); fi
     if existe "$id" "$pid"; then neutraliser "$id" "$pid"; fi
   done
+  # Un envoi encore en cours écrirait son échec après le nettoyage.
+  for pid in "${ENVOIS[@]}"; do wait "$pid"; done
   rm -f "$RT"/*.pid "$RT"/*.stop "$RT"/*.fails "$RT"/*.echec
   journal allwatch ARRET
 }

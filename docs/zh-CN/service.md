@@ -165,6 +165,8 @@ User=www-data
 Group=www-data
 ```
 
+单元保留附加组 `allwatch`，因此该账户仍能读取配置文件。
+
 然后重启：
 
 ```bash

@@ -150,6 +150,8 @@ User=www-data
 Group=www-data
 ```
 
+The unit keeps the supplementary group `allwatch`, so this account can still read the configuration.
+
 Then restart:
 
 ```bash

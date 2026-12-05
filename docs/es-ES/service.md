@@ -147,6 +147,8 @@ User=www-data
 Group=www-data
 ```
 
+La unidad conserva el grupo suplementario `allwatch`, de modo que esa cuenta sigue leyendo la configuración.
+
 Luego reinicie:
 
 ```bash

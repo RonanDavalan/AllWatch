@@ -53,7 +53,7 @@ starten:
 ```bash
 allwatch --version
 allwatch --help
-allwatch --diagnose /etc/allwatch/allwatch.conf
+sudo allwatch --diagnose /etc/allwatch/allwatch.conf
 ```
 
 `--diagnose` liest die Konfiguration, das Zustandsverzeichnis und den

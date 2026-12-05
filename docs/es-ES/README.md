@@ -50,7 +50,7 @@ Compruebe la versión instalada y la configuración sin iniciar un objetivo:
 ```bash
 allwatch --version
 allwatch --help
-allwatch --diagnose /etc/allwatch/allwatch.conf
+sudo allwatch --diagnose /etc/allwatch/allwatch.conf
 ```
 
 `--diagnose` lee la configuración, el directorio de estado y la ruta del
