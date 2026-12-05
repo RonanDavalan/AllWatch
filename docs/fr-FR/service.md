@@ -25,7 +25,7 @@ Le paquet crée l'utilisateur et le groupe système `allwatch` (domicile `/var/l
 ## Installer
 
 ```bash
-sudo apt install ./allwatch_0.1.0-7_all.deb
+sudo apt install ./allwatch_0.2.0-1_all.deb
 ```
 
 Le paquet installe le programme et l'unité. Quand systemd tourne, il active et démarre `allwatch.service`. La configuration livrée ne contient aucune cible active : le service démarre et attend.
@@ -37,7 +37,7 @@ dpkg -s allwatch | grep -E '^(Status|Version):'
 allwatch --version
 ```
 
-`allwatch --version` affiche `allwatch 0.1.0` ; la version du paquet est `0.1.0-7`.
+`allwatch --version` affiche `allwatch 0.2.0` ; la version du paquet est `0.2.0-1`.
 
 ## Chemins et fichiers
 
@@ -79,6 +79,20 @@ L'utilisateur du service doit pouvoir exécuter la commande. Employez des chemin
 ## Cible gelée : restart ou alert
 
 `ON_FREEZE` décide du sort d'une cible encore vivante dont le port TCP ne répond plus après le délai de grâce. `ON_FREEZE=restart` (le défaut livré) envoie `SIGTERM`, attend environ cinq secondes, envoie `SIGKILL` si nécessaire, puis relance la cible selon sa politique. `ON_FREEZE=alert` n'envoie aucun signal : il journalise `ALERTE GEL` une fois, laisse la cible vivante et journalise `RETABLI` quand le port répond de nouveau. Un crash suit la politique de la cible dans les deux cas. Toute autre valeur est refusée au démarrage avec le code 1.
+
+## Notifications
+
+Avec `NOTIFY=ntfy` ou `NOTIFY=gotify` et `NOTIFY_URL` (l'adresse du sujet ntfy, ou du serveur Gotify), AllWatch prévient l'opérateur de chaque incident, un message par événement et par cible. `NOTIFY_TOKEN` est le jeton d'accès, quand le serveur en demande un. Remplacez les valeurs d'exemple par les vôtres :
+
+```text
+NOTIFY=ntfy
+NOTIFY_URL=https://ntfy.example.org/allwatch
+NOTIFY_TOKEN=tk_example
+```
+
+Les événements notifiés sont `CRASHE`, `NEUTRALISE SIGTERM`, `ALERTE GEL`, `RETABLI` et `ALERTE VERROU_CRITIQUE`. Le titre dit « cible sur machine : incident » dans la langue du système ; le corps est la ligne du journal.
+
+`curl` envoie le message en arrière-plan, dix secondes au plus ; les paquets le recommandent. Un envoi qui échoue, ou l'absence de `curl`, écrit `NOTIFICATION ECHEC` au journal une seule fois par cause, et la surveillance continue. Les paquets posent `/etc/allwatch/allwatch.conf` en `0640`, propriétaire `root:allwatch` : le jeton n'est lu que par root et le service. Sans `NOTIFY`, rien n'est envoyé. Une autre valeur de `NOTIFY`, ou `NOTIFY` sans `NOTIFY_URL`, est refusée au démarrage avec le code `1`.
 
 ## Commandes du service
 
@@ -144,7 +158,7 @@ Les commandes des cibles héritent de cette identité. Le fichier de configurati
 ## Mettre à jour
 
 ```bash
-sudo apt install ./allwatch_0.1.0-7_all.deb
+sudo apt install ./allwatch_0.2.0-1_all.deb
 ```
 
 `/etc/allwatch/allwatch.conf` est conservé ; si la version du paquet le modifie, dpkg demande quelle version garder. Le service est redémarré après la mise à jour s'il était actif. `/var/lib/allwatch` et son journal restent.
@@ -170,9 +184,9 @@ getent group allwatch
 Le `.rpm` de Fedora et d'openSUSE Leap et le `.pkg.tar.zst` d'Arch Linux installent les mêmes fichiers aux mêmes chemins que le paquet Debian : `/usr/bin/allwatch`, `/usr/lib/systemd/system/allwatch.service`, `/etc/allwatch/allwatch.conf`, les pages de manuel et `/usr/share/doc/allwatch`. Installez le fichier de votre famille (Fedora, openSUSE Leap, Arch Linux, dans cet ordre) ; la même ligne met à jour une version installée :
 
 ```bash
-sudo dnf install ./allwatch-0.1.0-1.fc44.noarch.rpm
-sudo zypper install --allow-unsigned-rpm ./allwatch-0.1.0-1.leap160.noarch.rpm
-sudo pacman -U ./allwatch-0.1.0-1-any.pkg.tar.zst
+sudo dnf install ./allwatch-0.2.0-1.fc44.noarch.rpm
+sudo zypper install --allow-unsigned-rpm ./allwatch-0.2.0-1.leap160.noarch.rpm
+sudo pacman -U ./allwatch-0.2.0-1-any.pkg.tar.zst
 ```
 
 Différences avec le paquet Debian : le service est installé mais pas démarré, lancez donc `sudo systemctl enable --now allwatch` une fois vos cibles déclarées ; `/etc/allwatch/allwatch.conf` est conservé si vous l'avez modifié, sauvegardé en `allwatch.conf.rpmsave` (Fedora, openSUSE) ou `allwatch.conf.pacsave` (Arch) au retrait du paquet ; il n'y a pas de purge, donc le retrait garde l'utilisateur `allwatch` et `/var/lib/allwatch`, et le paquet affiche les deux commandes qui les effacent :

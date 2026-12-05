@@ -1,6 +1,6 @@
 % ALLWATCH(1) allwatch | 用户命令
 % Ronan Davalan
-% 2026-11-23
+% 2026-12-05
 
 # 名称
 
@@ -29,7 +29,7 @@ allwatch - 面向 Linux 的微型进程监控器
 配置在启动时读取一次。默认是当前目录中的 `allwatch.conf`；第一个参数会替换它。
 
 **--version**
-:   输出 `allwatch 0.1.0` 并以 `0` 退出。
+:   输出 `allwatch 0.2.0` 并以 `0` 退出。
 
 **--help**
 :   输出概要、选项、环境变量和指向本手册页的提示，然后以 `0` 退出。
@@ -39,7 +39,7 @@ allwatch - 面向 Linux 的微型进程监控器
     以及每个已配置目标进程的标识、端口和策略，然后退出。它还报告已存在的运行时目录
     是否为当前用户拥有的目录，以及已存在的日志目录是否可写。它不启动也不探测目标进程，
     不写状态或日志。配置错误会在任何列表之前输出到标准错误。当配置可读、已存在的状态目录
-    属于当前用户且已存在的日志目录可写时，它以 `0` 退出。配置不可读、`ON_FREEZE` 无效、
+    属于当前用户且已存在的日志目录可写时，它以 `0` 退出。配置不可读、`ON_FREEZE` 或 `NOTIFY` 无效、
     `POLL_SECONDS` 不是数值、已存在的状态目录不是当前用户拥有的目录，或已存在的日志目录
     不可写时，它以 `1` 退出。
 
@@ -111,6 +111,18 @@ allwatch - 面向 Linux 的微型进程监控器
 要请求主动停止，请在目标进程结束前在状态目录中创建 `id.stop`
 （对于 Debian 服务，使用 `touch /run/allwatch/id.stop`）。AllWatch 会移除该文件，
 并且不重启目标进程。该文件本身不会停止正在运行的目标进程。
+
+# 通知
+
+设置 `NOTIFY=ntfy` 或 `NOTIFY=gotify`，并设置 `NOTIFY_URL`（ntfy 主题地址或 Gotify 服务器地址）后，AllWatch 会把每个事件通知运维人员，每个事件、每个目标进程一条消息。服务器要求时，用 `NOTIFY_TOKEN` 提供访问令牌。请把示例值换成您自己的值：
+
+    NOTIFY=ntfy
+    NOTIFY_URL=https://ntfy.example.org/allwatch
+    NOTIFY_TOKEN=tk_example
+
+发送通知的事件是 `CRASHE`、`NEUTRALISE SIGTERM`、`ALERTE GEL`、`RETABLI` 和 `ALERTE VERROU_CRITIQUE`。标题按系统语言写明目标进程、主机和事件；正文是日志行。
+
+`curl` 在后台发送消息，最长十秒；软件包将其列为推荐依赖。发送失败或缺少 `curl` 时，每种原因只在日志中记录一次 `NOTIFICATION ECHEC`，监控照常进行。软件包以 `0640` 权限、属主 `root:allwatch` 安装 `/etc/allwatch/allwatch.conf`，因此只有 root 和服务能读取令牌。未设置 `NOTIFY` 时不发送任何内容。`NOTIFY` 取其他值，或设置了 `NOTIFY` 而没有 `NOTIFY_URL`，启动时以退出码 `1` 拒绝。
 
 # 状态
 
@@ -226,7 +238,7 @@ Fedora 和 openSUSE Leap 的 `.rpm` 软件包以及 Arch Linux 的软件包会�
     它运行到 `SIGINT` 或 `SIGTERM`，因此在正常操作中不会返回 `0`。
 
 **1**
-:   配置文件不可读、`ON_FREEZE` 无效、运行时目录不属于当前用户、`--diagnose` 的路径检查
+:   配置文件不可读、`ON_FREEZE` 或 `NOTIFY` 无效、运行时目录不属于当前用户、`--diagnose` 的路径检查
     失败，或发生致命的运行时错误（例如 `POLL_SECONDS` 不是数值，或状态目录、日志目录
     不可写）。
 

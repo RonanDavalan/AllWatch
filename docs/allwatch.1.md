@@ -1,6 +1,6 @@
 % ALLWATCH(1) allwatch | User Commands
 % Ronan Davalan
-% 2026-11-22
+% 2026-12-05
 
 # NAME
 
@@ -33,7 +33,7 @@ The configuration is read once at startup. The default is `allwatch.conf` in
 the current directory; the first argument replaces it.
 
 **--version**
-:   Print `allwatch 0.1.0` and exit `0`.
+:   Print `allwatch 0.2.0` and exit `0`.
 
 **--help**
 :   Print the synopsis, the options, the environment variables and a pointer
@@ -49,7 +49,7 @@ the current directory; the first argument replaces it.
     A configuration error is reported on standard error before any listing. It
     exits `0` when the configuration is readable, an existing state directory
     is owned by the current user and an existing log directory is writable. It
-    exits `1` for an unreadable configuration, an invalid `ON_FREEZE`, a
+    exits `1` for an unreadable configuration, an invalid `ON_FREEZE` or `NOTIFY`, a
     non-numeric `POLL_SECONDS`, an existing state directory that is not a
     directory owned by the current user, or an existing log directory that is
     not writable.
@@ -134,6 +134,18 @@ To request a deliberate stop, create `id.stop` in the state directory before
 the target ends (`touch /run/allwatch/id.stop` for the Debian service).
 AllWatch removes the file and does not restart the target. The file does not
 stop a running target by itself.
+
+# NOTIFICATIONS
+
+With `NOTIFY=ntfy` or `NOTIFY=gotify` and `NOTIFY_URL` (the address of the ntfy topic, or of the Gotify server), AllWatch tells the operator about each incident, one message per event and per target. `NOTIFY_TOKEN` is the access token, when the server asks for one. Replace the example values with yours:
+
+    NOTIFY=ntfy
+    NOTIFY_URL=https://ntfy.example.org/allwatch
+    NOTIFY_TOKEN=tk_example
+
+The notified events are `CRASHE`, `NEUTRALISE SIGTERM`, `ALERTE GEL`, `RETABLI` and `ALERTE VERROU_CRITIQUE`. The title reads “target on machine: incident” in the language of the system; the body is the log line.
+
+`curl` sends the message in the background, for ten seconds at most; the packages recommend it. A send that fails, or a missing `curl`, writes `NOTIFICATION ECHEC` to the log once per cause, and supervision goes on. The packages install `/etc/allwatch/allwatch.conf` with mode `0640`, owner `root:allwatch`, so that the token is read by root and the service only. Without `NOTIFY`, nothing is sent. Another value of `NOTIFY`, or `NOTIFY` without `NOTIFY_URL`, is refused at startup with exit code `1`.
 
 # STATES
 
@@ -274,7 +286,7 @@ The Fedora and openSUSE Leap `.rpm` packages and the Arch Linux package install 
     `SIGTERM` and therefore does not return `0` in normal operation.
 
 **1**
-:   The configuration file is unreadable, `ON_FREEZE` is invalid, the runtime
+:   The configuration file is unreadable, `ON_FREEZE` or `NOTIFY` is invalid, the runtime
     directory is not owned by the current user, a `--diagnose` path check
     failed, or a fatal runtime error occurred (for example a non-numeric
     `POLL_SECONDS`, or an unwritable state or log directory).

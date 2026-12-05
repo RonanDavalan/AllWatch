@@ -1,6 +1,6 @@
 # AllWatch
 
-[![Version](https://img.shields.io/badge/version-0.1.0-115E67)](https://allwatch.davalan.fr/download/)
+[![Version](https://img.shields.io/badge/version-0.2.0-115E67)](https://allwatch.davalan.fr/download/)
 [![License](https://img.shields.io/badge/license-MIT-115E67)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Debian%20%7C%20Ubuntu%20%7C%20Fedora%20%7C%20openSUSE%20%7C%20Arch-DCA134)](https://allwatch.davalan.fr/download/)
 
@@ -11,7 +11,7 @@
 *The program prints its `--help` summary in the language of the system: English by default, with `fr`, `de`, `es` and `zh` translated.*
 
 AllWatch is a tiny process supervisor for Linux, written in a single Bash
-script (about one hundred and seventy useful lines of code). It starts each target in the
+script (about two hundred and ten useful lines of code). It starts each target in the
 foreground, remembers its PID, and judges its health only from what the kernel
 and the network say: is the process still in `/proc`, does its TCP port still
 accept a connection, and what exit code did it leave. It restarts the target
@@ -21,6 +21,14 @@ dies at once.
 The target is a black box. It does not register with AllWatch, does not send
 it anything and does not need to know it exists.
 
+With three configuration lines, AllWatch warns you on [ntfy](https://ntfy.sh) or [Gotify](https://gotify.net) when a target crashes, freezes, recovers or is no longer restarted (`NOTIFY=gotify` for Gotify; details in [the service guide](docs/service.md#notifications)):
+
+```text
+NOTIFY=ntfy
+NOTIFY_URL=https://ntfy.example.org/allwatch
+NOTIFY_TOKEN=tk_example
+```
+
 ## Install on Debian and Ubuntu
 
 The Debian package installs the supervisor as `/usr/bin/allwatch`, the
@@ -29,11 +37,11 @@ in five languages. Download the package and `SHA256SUMS` from the
 [download page](https://allwatch.davalan.fr/download/), then run:
 
 ```bash
-sudo apt install ./allwatch_0.1.0-7_all.deb
+sudo apt install ./allwatch_0.2.0-1_all.deb
 ```
 
 Level announced: **installation and diagnosis validated in a container**, on
-Debian 12 and 13 and on Ubuntu 22.04 and 24.04. The Debian package was also run for real: installed as a service on a Raspberry Pi 4 under Debian 13, with a real application, for a two-hour run and then a six-hour run (95 events, 95 passed, none failed), then removed and purged. The service is installed enabled, with a
+Debian 12 and 13 and on Ubuntu 22.04 and 24.04. The 0.1.0 Debian package, whose supervision logic is unchanged, was also run for real: installed as a service on a Raspberry Pi 4 under Debian 13, with a real application, for a two-hour run and then a six-hour run (95 events, 95 passed, none failed), then removed and purged. The service is installed enabled, with a
 configuration that declares no target; add your targets to
 `/etc/allwatch/allwatch.conf`, then run `sudo systemctl restart allwatch`.
 
@@ -65,9 +73,9 @@ the configuration and the service state.
 The same tag also builds native packages: an `.rpm` for Fedora, an `.rpm` for openSUSE Leap and a `.pkg.tar.zst` for Arch Linux. Download the file for your family and `SHA256SUMS` from the [download page](https://allwatch.davalan.fr/download/), then run the line of your family (Fedora, openSUSE Leap, Arch Linux, in this order):
 
 ```bash
-sudo dnf install ./allwatch-0.1.0-1.fc44.noarch.rpm
-sudo zypper install --allow-unsigned-rpm ./allwatch-0.1.0-1.leap160.noarch.rpm
-sudo pacman -U ./allwatch-0.1.0-1-any.pkg.tar.zst
+sudo dnf install ./allwatch-0.2.0-1.fc44.noarch.rpm
+sudo zypper install --allow-unsigned-rpm ./allwatch-0.2.0-1.leap160.noarch.rpm
+sudo pacman -U ./allwatch-0.2.0-1-any.pkg.tar.zst
 ```
 
 Level announced: **installation and diagnosis validated in a container**, on Fedora 43, 44 and 45, on openSUSE Leap 16.0 and on Arch Linux. The packages are not presented as tested on a physical server. The service is installed but not started: add your targets to `/etc/allwatch/allwatch.conf`, then run `sudo systemctl enable --now allwatch`. The commands `allwatch --version`, `--help` and `--diagnose` are the ones shown above.

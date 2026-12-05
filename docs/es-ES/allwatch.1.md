@@ -1,6 +1,6 @@
 % ALLWATCH(1) allwatch | Comandos de usuario
 % Ronan Davalan
-% 2026-11-22
+% 2026-12-05
 
 # NOMBRE
 
@@ -33,7 +33,7 @@ La configuración se lee una vez, al arrancar. El archivo por defecto es
 `allwatch.conf` en el directorio actual; el primer argumento lo reemplaza.
 
 **--version**
-:   Mostrar `allwatch 0.1.0` y salir con el código `0`.
+:   Mostrar `allwatch 0.2.0` y salir con el código `0`.
 
 **--help**
 :   Mostrar el resumen, las opciones, las variables de entorno y la referencia
@@ -50,7 +50,7 @@ La configuración se lee una vez, al arrancar. El archivo por defecto es
     error antes de cualquier listado. Sale con `0` si la configuración es
     legible, un directorio de estado existente pertenece al usuario actual y un
     directorio de registro existente es escribible. Sale con `1` por una
-    configuración ilegible, un `ON_FREEZE` inválido, un `POLL_SECONDS` no
+    configuración ilegible, un `ON_FREEZE` o un `NOTIFY` inválido, un `POLL_SECONDS` no
     numérico, un directorio de estado existente que no es un directorio
     propiedad del usuario actual, o un directorio de registro existente que no es
     escribible.
@@ -137,6 +137,18 @@ Para pedir una parada deliberada, crear `id.stop` en el directorio de estado
 antes de que termine el objetivo (`touch /run/allwatch/id.stop` para el
 servicio Debian). AllWatch elimina el archivo y no reinicia el objetivo. El
 archivo no detiene por sí solo un objetivo en ejecución.
+
+# NOTIFICACIONES
+
+Con `NOTIFY=ntfy` o `NOTIFY=gotify` y `NOTIFY_URL` (la dirección del tema ntfy o del servidor Gotify), AllWatch avisa al operador de cada incidente, un mensaje por evento y por objetivo. `NOTIFY_TOKEN` es el token de acceso, cuando el servidor lo pide. Sustituya los valores de ejemplo por los suyos:
+
+    NOTIFY=ntfy
+    NOTIFY_URL=https://ntfy.example.org/allwatch
+    NOTIFY_TOKEN=tk_example
+
+Los eventos notificados son `CRASHE`, `NEUTRALISE SIGTERM`, `ALERTE GEL`, `RETABLI` y `ALERTE VERROU_CRITIQUE`. El título dice «objetivo en máquina: incidente» en el idioma del sistema; el cuerpo es la línea del registro.
+
+`curl` envía el mensaje en segundo plano, diez segundos como máximo; los paquetes lo recomiendan. Un envío que falla, o la ausencia de `curl`, escribe `NOTIFICATION ECHEC` en el registro una sola vez por causa, y la supervisión continúa. Los paquetes instalan `/etc/allwatch/allwatch.conf` con modo `0640`, propietario `root:allwatch`: el token solo lo leen root y el servicio. Sin `NOTIFY` no se envía nada. Otro valor de `NOTIFY`, o `NOTIFY` sin `NOTIFY_URL`, se rechaza al arrancar con el código `1`.
 
 # ESTADOS
 
@@ -280,7 +292,7 @@ Los paquetes `.rpm` de Fedora y openSUSE Leap y el paquete de Arch Linux instala
     y, por tanto, no devuelve `0` en funcionamiento normal.
 
 **1**
-:   Archivo de configuración ilegible, `ON_FREEZE` inválido, directorio de
+:   Archivo de configuración ilegible, `ON_FREEZE` o `NOTIFY` inválido, directorio de
     estado que no pertenece al usuario actual, una comprobación de ruta de
     `--diagnose` fallida, o error fatal (por ejemplo un `POLL_SECONDS` no
     numérico, o un directorio de estado o de registro no escribible).

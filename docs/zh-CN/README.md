@@ -1,6 +1,6 @@
 # AllWatch
 
-[![版本](https://img.shields.io/badge/version-0.1.0-115E67)](https://allwatch.davalan.fr/zh/download/)
+[![版本](https://img.shields.io/badge/version-0.2.0-115E67)](https://allwatch.davalan.fr/zh/download/)
 [![许可证](https://img.shields.io/badge/license-MIT-115E67)](../../LICENSE)
 [![平台](https://img.shields.io/badge/platform-Debian%20%7C%20Ubuntu%20%7C%20Fedora%20%7C%20openSUSE%20%7C%20Arch-DCA134)](https://allwatch.davalan.fr/zh/download/)
 
@@ -10,12 +10,20 @@
 
 *程序按系统语言输出 `--help` 摘要：默认英语，已翻译 `fr`、`de`、`es` 和 `zh`。*
 
-AllWatch 是面向 Linux 的微型进程监控器，由一个 Bash 脚本写成（约一百七十行有效代码）。
+AllWatch 是面向 Linux 的微型进程监控器，由一个 Bash 脚本写成（约二百一十行有效代码）。
 它让每个目标进程在前台启动，记住其 PID，只依据内核和网络给出的事实判断其健康：
 进程是否仍在 `/proc` 中，其 TCP 端口是否仍接受连接，以及它结束时留下什么退出码。
 它按每个目标进程的策略重启目标，并拒绝在一个刚启动就死亡的进程上无限循环。
 
 目标进程是一个黑盒。它不向 AllWatch 注册，不向它发送任何内容，也不需要知道它的存在。
+
+只需三行配置，当目标进程崩溃、无响应、恢复或不再被重启时，AllWatch 就会通过 [ntfy](https://ntfy.sh) 或 [Gotify](https://gotify.net) 通知您（Gotify 使用 `NOTIFY=gotify`；详见[服务指南](service.md#通知)）：
+
+```text
+NOTIFY=ntfy
+NOTIFY_URL=https://ntfy.example.org/allwatch
+NOTIFY_TOKEN=tk_example
+```
 
 ## 在 Debian 和 Ubuntu 上安装
 
@@ -24,11 +32,11 @@ systemd 单元、示例配置和五种语言的手册页。请从[下载页面](
 取得软件包和 `SHA256SUMS`，然后运行：
 
 ```bash
-sudo apt install ./allwatch_0.1.0-7_all.deb
+sudo apt install ./allwatch_0.2.0-1_all.deb
 ```
 
 公布的验证级别：**安装与诊断已在容器中验证**，覆盖 Debian 12 和 13，以及 Ubuntu 22.04 和 24.04。
-Debian 软件包还经过真实环境的检验：作为服务安装在运行 Debian 13 的 Raspberry Pi 4 上，使用真实应用，先运行两小时，再运行六小时（95 个事件，95 个通过，无一失败），随后卸载并清除。服务安装后处于启用状态，配置不声明任何目标进程；
+0.1.0 的 Debian 软件包（监控逻辑未变）还经过真实环境的检验：作为服务安装在运行 Debian 13 的 Raspberry Pi 4 上，使用真实应用，先运行两小时，再运行六小时（95 个事件，95 个通过，无一失败），随后卸载并清除。服务安装后处于启用状态，配置不声明任何目标进程；
 请把目标加入 `/etc/allwatch/allwatch.conf`，然后运行 `sudo systemctl restart allwatch`。
 
 在不启动目标进程的情况下检查已安装的版本和配置：
@@ -56,9 +64,9 @@ sudo apt purge allwatch
 同一个标签还会构建原生软件包：Fedora 的 `.rpm`、openSUSE Leap 的 `.rpm` 和 Arch Linux 的 `.pkg.tar.zst`。从[下载页面](https://allwatch.davalan.fr/zh/download/)下载您所用发行版系列的文件和 `SHA256SUMS`，然后运行对应的命令行（依次为 Fedora、openSUSE Leap、Arch Linux）：
 
 ```bash
-sudo dnf install ./allwatch-0.1.0-1.fc44.noarch.rpm
-sudo zypper install --allow-unsigned-rpm ./allwatch-0.1.0-1.leap160.noarch.rpm
-sudo pacman -U ./allwatch-0.1.0-1-any.pkg.tar.zst
+sudo dnf install ./allwatch-0.2.0-1.fc44.noarch.rpm
+sudo zypper install --allow-unsigned-rpm ./allwatch-0.2.0-1.leap160.noarch.rpm
+sudo pacman -U ./allwatch-0.2.0-1-any.pkg.tar.zst
 ```
 
 公布的验证级别：**安装和诊断已在容器中验证**，涵盖 Fedora 43、44 和 45、openSUSE Leap 16.0 以及 Arch Linux。这些软件包不作为已在物理服务器上测试过的软件包来介绍。服务已安装但未启动：请先把您的目标添加到 `/etc/allwatch/allwatch.conf`，再运行 `sudo systemctl enable --now allwatch`。`allwatch --version`、`--help` 和 `--diagnose` 与上文所示相同。

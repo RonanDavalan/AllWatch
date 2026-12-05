@@ -25,7 +25,7 @@ The package creates the system user and group `allwatch` (home `/var/lib/allwatc
 ## Install
 
 ```bash
-sudo apt install ./allwatch_0.1.0-7_all.deb
+sudo apt install ./allwatch_0.2.0-1_all.deb
 ```
 
 The package installs the program and the unit. When systemd is running, it
@@ -39,7 +39,7 @@ dpkg -s allwatch | grep -E '^(Status|Version):'
 allwatch --version
 ```
 
-`allwatch --version` prints `allwatch 0.1.0`; the package version is `0.1.0-7`.
+`allwatch --version` prints `allwatch 0.2.0`; the package version is `0.2.0-1`.
 
 ## Paths and files
 
@@ -81,6 +81,20 @@ The service user must be able to execute the command. Use absolute paths: the co
 ## Frozen target: restart or alert
 
 `ON_FREEZE` decides what happens when a target is still alive but its TCP port no longer answers after the grace period. `ON_FREEZE=restart` (the shipped default) sends `SIGTERM`, waits about five seconds, sends `SIGKILL` if needed, and restarts the target according to its policy. `ON_FREEZE=alert` sends no signal: it logs `ALERTE GEL` once, leaves the target running and logs `RETABLI` when the port answers again. A crash follows the target policy under both values. Any other value is refused at startup with exit code 1.
+
+## Notifications
+
+With `NOTIFY=ntfy` or `NOTIFY=gotify` and `NOTIFY_URL` (the address of the ntfy topic, or of the Gotify server), AllWatch tells the operator about each incident, one message per event and per target. `NOTIFY_TOKEN` is the access token, when the server asks for one. Replace the example values with yours:
+
+```text
+NOTIFY=ntfy
+NOTIFY_URL=https://ntfy.example.org/allwatch
+NOTIFY_TOKEN=tk_example
+```
+
+The notified events are `CRASHE`, `NEUTRALISE SIGTERM`, `ALERTE GEL`, `RETABLI` and `ALERTE VERROU_CRITIQUE`. The title reads “target on machine: incident” in the language of the system; the body is the log line.
+
+`curl` sends the message in the background, for ten seconds at most; the packages recommend it. A send that fails, or a missing `curl`, writes `NOTIFICATION ECHEC` to the log once per cause, and supervision goes on. The packages install `/etc/allwatch/allwatch.conf` with mode `0640`, owner `root:allwatch`, so that the token is read by root and the service only. Without `NOTIFY`, nothing is sent. Another value of `NOTIFY`, or `NOTIFY` without `NOTIFY_URL`, is refused at startup with exit code `1`.
 
 ## Service commands
 
@@ -147,7 +161,7 @@ The target commands inherit that identity. The configuration file remains root-o
 ## Upgrade
 
 ```bash
-sudo apt install ./allwatch_0.1.0-7_all.deb
+sudo apt install ./allwatch_0.2.0-1_all.deb
 ```
 
 `/etc/allwatch/allwatch.conf` is preserved; if the packaged version changes, dpkg asks which version to keep. The service is restarted after the upgrade if it was active. `/var/lib/allwatch` and its log remain.
@@ -173,9 +187,9 @@ getent group allwatch
 The Fedora and openSUSE Leap `.rpm` and the Arch Linux `.pkg.tar.zst` install the same files at the same paths as the Debian package: `/usr/bin/allwatch`, `/usr/lib/systemd/system/allwatch.service`, `/etc/allwatch/allwatch.conf`, the manual pages and `/usr/share/doc/allwatch`. Install the file of your family (Fedora, openSUSE Leap, Arch Linux, in this order); the same line upgrades an installed version:
 
 ```bash
-sudo dnf install ./allwatch-0.1.0-1.fc44.noarch.rpm
-sudo zypper install --allow-unsigned-rpm ./allwatch-0.1.0-1.leap160.noarch.rpm
-sudo pacman -U ./allwatch-0.1.0-1-any.pkg.tar.zst
+sudo dnf install ./allwatch-0.2.0-1.fc44.noarch.rpm
+sudo zypper install --allow-unsigned-rpm ./allwatch-0.2.0-1.leap160.noarch.rpm
+sudo pacman -U ./allwatch-0.2.0-1-any.pkg.tar.zst
 ```
 
 Differences from the Debian package: the service is installed but not started, so run `sudo systemctl enable --now allwatch` once your targets are declared; `/etc/allwatch/allwatch.conf` is kept when you edited it and saved as `allwatch.conf.rpmsave` (Fedora, openSUSE) or `allwatch.conf.pacsave` (Arch) when the package is removed; there is no purge, so removal keeps the `allwatch` user and `/var/lib/allwatch`, and the package prints the two commands that erase them:

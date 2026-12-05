@@ -1,6 +1,6 @@
 # AllWatch
 
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-0.1.0-115E67)](https://allwatch.davalan.fr/es/descarga/)
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-0.2.0-115E67)](https://allwatch.davalan.fr/es/descarga/)
 [![Licencia](https://img.shields.io/badge/licencia-MIT-115E67)](../../LICENSE)
 [![Plataforma](https://img.shields.io/badge/plataforma-Debian%20%7C%20Ubuntu%20%7C%20Fedora%20%7C%20openSUSE%20%7C%20Arch-DCA134)](https://allwatch.davalan.fr/es/descarga/)
 
@@ -11,7 +11,7 @@
 *El programa muestra el resumen de `--help` en el idioma del sistema: inglés por defecto, con `fr`, `de`, `es` y `zh` traducidos.*
 
 AllWatch es un supervisor de procesos minúsculo para Linux, escrito en un
-solo script Bash (unas ciento setenta líneas útiles de código). Inicia cada objetivo en primer
+solo script Bash (unas doscientas diez líneas útiles de código). Inicia cada objetivo en primer
 plano, recuerda su PID y juzga su salud solo con lo que dicen el núcleo y la
 red: ¿el proceso sigue en `/proc`, su puerto TCP sigue aceptando una conexión
 y qué código de salida dejó? Reinicia el objetivo según una política por
@@ -21,6 +21,14 @@ inmediato.
 El objetivo es una caja negra. No se registra ante AllWatch, no le envía nada
 y no necesita saber que existe.
 
+Con tres líneas de configuración, AllWatch le avisa en [ntfy](https://ntfy.sh) o [Gotify](https://gotify.net) cuando un objetivo se cae, se congela, se recupera o deja de reiniciarse (`NOTIFY=gotify` para Gotify; detalles en [la guía del servicio](service.md#notificaciones)):
+
+```text
+NOTIFY=ntfy
+NOTIFY_URL=https://ntfy.example.org/allwatch
+NOTIFY_TOKEN=tk_example
+```
+
 ## Instalación en Debian y Ubuntu
 
 El paquete Debian instala el supervisor como `/usr/bin/allwatch`, la unidad
@@ -29,11 +37,11 @@ en cinco idiomas. Descargue el paquete y `SHA256SUMS` desde la [página de
 descarga](https://allwatch.davalan.fr/es/descarga/) y ejecute:
 
 ```bash
-sudo apt install ./allwatch_0.1.0-7_all.deb
+sudo apt install ./allwatch_0.2.0-1_all.deb
 ```
 
 Nivel anunciado: **instalación y diagnóstico validados en contenedor**, en
-Debian 12 y 13 y en Ubuntu 22.04 y 24.04. El paquete Debian también se probó de verdad: instalado como servicio en una Raspberry Pi 4 con Debian 13, con una aplicación real, durante dos horas y luego seis horas (95 eventos, 95 superados, ninguno fallido), y después retirado y purgado. El servicio se instala activado, con una
+Debian 12 y 13 y en Ubuntu 22.04 y 24.04. El paquete Debian de la 0.1.0, cuya lógica de supervisión no ha cambiado, también se probó de verdad: instalado como servicio en una Raspberry Pi 4 con Debian 13, con una aplicación real, durante dos horas y luego seis horas (95 eventos, 95 superados, ninguno fallido), y después retirado y purgado. El servicio se instala activado, con una
 configuración que no declara ningún objetivo; añada los suyos en
 `/etc/allwatch/allwatch.conf` y ejecute `sudo systemctl restart allwatch`.
 
@@ -65,9 +73,9 @@ además la configuración y el estado del servicio.
 La misma etiqueta construye también paquetes nativos: un `.rpm` para Fedora, un `.rpm` para openSUSE Leap y un `.pkg.tar.zst` para Arch Linux. Descargue el archivo de su familia y `SHA256SUMS` desde la [página de descargas](https://allwatch.davalan.fr/es/descarga/) y ejecute la línea de su familia (Fedora, openSUSE Leap, Arch Linux, en este orden):
 
 ```bash
-sudo dnf install ./allwatch-0.1.0-1.fc44.noarch.rpm
-sudo zypper install --allow-unsigned-rpm ./allwatch-0.1.0-1.leap160.noarch.rpm
-sudo pacman -U ./allwatch-0.1.0-1-any.pkg.tar.zst
+sudo dnf install ./allwatch-0.2.0-1.fc44.noarch.rpm
+sudo zypper install --allow-unsigned-rpm ./allwatch-0.2.0-1.leap160.noarch.rpm
+sudo pacman -U ./allwatch-0.2.0-1-any.pkg.tar.zst
 ```
 
 Nivel anunciado: **instalación y diagnóstico validados en contenedor**, en Fedora 43, 44 y 45, en openSUSE Leap 16.0 y en Arch Linux. Los paquetes no se presentan como probados en un servidor físico. El servicio se instala pero no se inicia: añada sus objetivos a `/etc/allwatch/allwatch.conf` y ejecute `sudo systemctl enable --now allwatch`. Los comandos `allwatch --version`, `--help` y `--diagnose` son los mostrados arriba.

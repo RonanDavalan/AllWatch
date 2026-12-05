@@ -27,7 +27,7 @@ shell 为 `/usr/sbin/nologin`）。服务以该用户身份从 `/var/lib/allwatc
 ## 安装
 
 ```bash
-sudo apt install ./allwatch_0.1.0-7_all.deb
+sudo apt install ./allwatch_0.2.0-1_all.deb
 ```
 
 软件包安装程序和单元。当 systemd 正在运行时，它会启用并启动 `allwatch.service`。
@@ -40,7 +40,7 @@ dpkg -s allwatch | grep -E '^(Status|Version):'
 allwatch --version
 ```
 
-`allwatch --version` 输出 `allwatch 0.1.0`；软件包版本是 `0.1.0-7`。
+`allwatch --version` 输出 `allwatch 0.2.0`；软件包版本是 `0.2.0-1`。
 
 ## 路径和文件
 
@@ -91,6 +91,20 @@ bash -c ': > /dev/tcp/127.0.0.1/9001' && echo "port 9001 answers"
 然后按目标进程的策略重启它。`ON_FREEZE=alert` 不发送信号：它记录一次 `ALERTE GEL`，
 让目标进程继续运行，并在端口重新响应时记录 `RETABLI`。崩溃在两种取值下都遵循
 目标进程的策略。其他任何值都会在启动时以退出码 1 拒绝。
+
+## 通知
+
+设置 `NOTIFY=ntfy` 或 `NOTIFY=gotify`，并设置 `NOTIFY_URL`（ntfy 主题地址或 Gotify 服务器地址）后，AllWatch 会把每个事件通知运维人员，每个事件、每个目标进程一条消息。服务器要求时，用 `NOTIFY_TOKEN` 提供访问令牌。请把示例值换成您自己的值：
+
+```text
+NOTIFY=ntfy
+NOTIFY_URL=https://ntfy.example.org/allwatch
+NOTIFY_TOKEN=tk_example
+```
+
+发送通知的事件是 `CRASHE`、`NEUTRALISE SIGTERM`、`ALERTE GEL`、`RETABLI` 和 `ALERTE VERROU_CRITIQUE`。标题按系统语言写明目标进程、主机和事件；正文是日志行。
+
+`curl` 在后台发送消息，最长十秒；软件包将其列为推荐依赖。发送失败或缺少 `curl` 时，每种原因只在日志中记录一次 `NOTIFICATION ECHEC`，监控照常进行。软件包以 `0640` 权限、属主 `root:allwatch` 安装 `/etc/allwatch/allwatch.conf`，因此只有 root 和服务能读取令牌。未设置 `NOTIFY` 时不发送任何内容。`NOTIFY` 取其他值，或设置了 `NOTIFY` 而没有 `NOTIFY_URL`，启动时以退出码 `1` 拒绝。
 
 ## 服务命令
 
@@ -162,7 +176,7 @@ sudo systemctl restart allwatch
 ## 升级
 
 ```bash
-sudo apt install ./allwatch_0.1.0-7_all.deb
+sudo apt install ./allwatch_0.2.0-1_all.deb
 ```
 
 `/etc/allwatch/allwatch.conf` 会被保留；如果软件包中的版本发生变化，
@@ -194,9 +208,9 @@ getent group allwatch
 Fedora 和 openSUSE Leap 的 `.rpm` 以及 Arch Linux 的 `.pkg.tar.zst` 会把与 Debian 软件包相同的文件安装到相同的路径：`/usr/bin/allwatch`、`/usr/lib/systemd/system/allwatch.service`、`/etc/allwatch/allwatch.conf`、手册页和 `/usr/share/doc/allwatch`。安装您所用系列的文件（依次为 Fedora、openSUSE Leap、Arch Linux）；同一行命令也可升级已安装的版本：
 
 ```bash
-sudo dnf install ./allwatch-0.1.0-1.fc44.noarch.rpm
-sudo zypper install --allow-unsigned-rpm ./allwatch-0.1.0-1.leap160.noarch.rpm
-sudo pacman -U ./allwatch-0.1.0-1-any.pkg.tar.zst
+sudo dnf install ./allwatch-0.2.0-1.fc44.noarch.rpm
+sudo zypper install --allow-unsigned-rpm ./allwatch-0.2.0-1.leap160.noarch.rpm
+sudo pacman -U ./allwatch-0.2.0-1-any.pkg.tar.zst
 ```
 
 与 Debian 软件包的区别：服务已安装但未启动，请在声明好目标后运行一次 `sudo systemctl enable --now allwatch`；若您修改过 `/etc/allwatch/allwatch.conf`，它会被保留，并在移除软件包时保存为 `allwatch.conf.rpmsave`（Fedora、openSUSE）或 `allwatch.conf.pacsave`（Arch）；没有清除（purge）操作，因此移除会保留用户 `allwatch` 和 `/var/lib/allwatch`，软件包会显示清除它们的两条命令：
